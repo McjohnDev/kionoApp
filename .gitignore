@@ -1,0 +1,25 @@
+# Secrets & local env
+.env
+.env.*
+!.env.example
+**/firebase-service-account*.json
+
+# Logs
+*.log
+
+# Node
+node_modules/
+backend/dist/
+backend/uploads/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+
+# Flutter (repo root; flutter_app/ has its own too)
+.dart_tool/
+.pub-cache/
+build/

@@ -1,0 +1,19 @@
+import { Request, Response, NextFunction } from "express";
+import jwt from "jsonwebtoken";
+import { config } from "../config";
+
+export function requireAuth(req: Request, res: Response, next: NextFunction) {
+  const authHeader = req.headers.authorization;
+  if (!authHeader?.startsWith("Bearer ")) {
+    return res.status(401).json({ error: "unauthorized", message: "Missing Bearer token" });
+  }
+
+  const token = authHeader.slice(7);
+  try {
+    const payload = jwt.verify(token, config.jwtSecret) as { sub: string };
+    (req as any).userId = payload.sub;
+    return next();
+  } catch {
+    return res.status(401).json({ error: "unauthorized", message: "Invalid or expired token" });
+  }
+}

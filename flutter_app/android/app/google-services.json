@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "16701396115",
+    "project_id": "koino-21361",
+    "storage_bucket": "koino-21361.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:16701396115:android:5a6ed87330b6398fde6966",
+        "android_client_info": {
+          "package_name": "com.example.koino_flutter"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyASTFKdQQeAUJ_wBe4ht58Z_wA7HqeuFtc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

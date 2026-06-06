@@ -1,0 +1,20 @@
+-- MSG-001: 1:1 E2EE public keys + encrypted message payloads
+
+CREATE TABLE IF NOT EXISTS user_e2ee_keys (
+  user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  public_key_b64 TEXT NOT NULL,
+  algorithm VARCHAR(32) NOT NULL DEFAULT 'x25519-v1',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE messages ADD COLUMN IF NOT EXISTS ciphertext_b64 TEXT;
+ALTER TABLE messages ADD COLUMN IF NOT EXISTS nonce_b64 TEXT;
+ALTER TABLE messages ADD COLUMN IF NOT EXISTS is_e2ee BOOLEAN NOT NULL DEFAULT FALSE;
+
+CREATE TABLE IF NOT EXISTS message_read_receipts (
+  message_id UUID NOT NULL REFERENCES messages(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  read_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (message_id, user_id)
+);

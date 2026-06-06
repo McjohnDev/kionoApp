@@ -1,0 +1,285 @@
+openapi: 3.1.0
+info:
+  title: FaithLink Sprint 1 Auth/Profile API
+  version: 1.0.0
+  description: |
+    Sprint 1 contract for AUTH-001..005 and ONB-001..003.
+servers:
+  - url: https://api.faithlink.app
+paths:
+  /auth/register/start:
+    post:
+      summary: Start registration challenge
+      operationId: registerStart
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterStartRequest"
+      responses:
+        "200":
+          description: OTP challenge issued
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegisterStartResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /auth/register/verify:
+    post:
+      summary: Verify OTP and create account
+      operationId: registerVerify
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterVerifyRequest"
+      responses:
+        "201":
+          description: Account created and session issued
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthSessionResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /auth/register/resend:
+    post:
+      summary: Resend OTP for active challenge
+      operationId: registerResend
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [challengeId]
+              properties:
+                challengeId:
+                  type: string
+                  format: uuid
+      responses:
+        "200":
+          description: OTP resent
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /auth/login:
+    post:
+      summary: Login with email and password
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Session issued
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthSessionResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /auth/refresh:
+    post:
+      summary: Rotate refresh token and issue new pair
+      operationId: refresh
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken:
+                  type: string
+      responses:
+        "200":
+          description: New token pair
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthSessionResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /auth/logout:
+    post:
+      summary: Logout current session
+      security:
+        - bearerAuth: []
+      responses:
+        "204":
+          description: Logged out
+  /auth/logout-all:
+    post:
+      summary: Logout from all devices
+      security:
+        - bearerAuth: []
+      responses:
+        "204":
+          description: All sessions revoked
+  /me:
+    get:
+      summary: Current user profile and preferences
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MeResponse"
+  /profile/preferences:
+    patch:
+      summary: Update onboarding preferences
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PreferencesUpdateRequest"
+      responses:
+        "200":
+          description: Preferences updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Preferences"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    BadRequest:
+      description: Invalid request
+    Unauthorized:
+      description: Invalid or expired credentials
+    TooManyRequests:
+      description: Rate limit exceeded
+  schemas:
+    RegisterStartRequest:
+      type: object
+      required: [email, password, deviceName]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+        deviceName:
+          type: string
+    RegisterStartResponse:
+      type: object
+      required: [challengeId, expiresAt, resendAvailableAt]
+      properties:
+        challengeId:
+          type: string
+          format: uuid
+        expiresAt:
+          type: string
+          format: date-time
+        resendAvailableAt:
+          type: string
+          format: date-time
+    RegisterVerifyRequest:
+      type: object
+      required: [challengeId, otpCode]
+      properties:
+        challengeId:
+          type: string
+          format: uuid
+        otpCode:
+          type: string
+          pattern: "^[0-9]{6}$"
+    LoginRequest:
+      type: object
+      required: [email, password, deviceName]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+        deviceName:
+          type: string
+    AuthSessionResponse:
+      type: object
+      required: [accessToken, refreshToken, expiresInSeconds, user]
+      properties:
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+        expiresInSeconds:
+          type: integer
+        user:
+          $ref: "#/components/schemas/UserSummary"
+    UserSummary:
+      type: object
+      required: [id, email, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        createdAt:
+          type: string
+          format: date-time
+    Preferences:
+      type: object
+      required: [language, denomination, interests, updatedAt]
+      properties:
+        language:
+          type: string
+          enum: [en, fr, es, pt]
+        denomination:
+          type: string
+          enum: [non_denom, pentecostal, evangelical, baptist, catholic, orthodox, other]
+        interests:
+          type: array
+          items:
+            type: string
+            enum: [prayer, discipleship, worship, bible_study, youth, family, outreach]
+        updatedAt:
+          type: string
+          format: date-time
+    PreferencesUpdateRequest:
+      type: object
+      properties:
+        language:
+          type: string
+        denomination:
+          type: string
+        interests:
+          type: array
+          items:
+            type: string
+    MeResponse:
+      type: object
+      required: [id, email, preferences]
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        preferences:
+          $ref: "#/components/schemas/Preferences"
