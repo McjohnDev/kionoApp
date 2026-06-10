@@ -75,19 +75,17 @@ flutter run -d 132773749A002529 --dart-define=API_BASE_URL=http://172.16.10.102:
 
 **Two devices (emulator + phone):** do **not** run `flutter run` on both at the same time (Gradle/filecache will lock). Build one device, then `q` + `.\scripts\unlock-build.ps1` + build the other. OTP: backend console or `backend/dev-otp.log`.
 
-If `flutter pub get` fails with a socket error to `pub.dev`, your machine may need the corporate proxy (`HTTP_PROXY` / `HTTPS_PROXY`). Gradle proxy is already set in `android/gradle.properties`.
-
 ### "Network error" on login/register
 
 Usually the **backend is not listening** on port 4000 (not a Flutter bug).
 
-1. Check backend (bypass corporate proxy):
+1. Check backend:
    ```powershell
    .\scripts\check-backend.ps1
    ```
    Or: `curl.exe http://127.0.0.1:4000/health` — must return JSON `"status":"ok"`.
 
-   **Do not use** plain `curl` in PowerShell if you see a FortiGate HTML page (`403 Forbidden: incorrect proxy service`). That is the **company proxy**, not your API. Set `NO_PROXY=localhost,127.0.0.1,::1,10.0.2.2` or use `check-backend.ps1`.
+   Use `check-backend.ps1` or `Invoke-WebRequest` with `-Proxy $null` for localhost.
 2. If it fails, restart the backend:
    ```powershell
    cd backend

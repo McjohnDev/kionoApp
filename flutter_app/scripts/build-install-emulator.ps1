@@ -49,7 +49,7 @@ Build failed. Usually caused by another flutter run/attach/build in a different 
 "@
     }
 } elseif (-not (Test-Path $apk)) {
-    Write-Error "No APK at $apk — run without -SkipBuild"
+    Write-Error "No APK at $apk - run without -SkipBuild"
 }
 
 Write-Host "Installing on $EmulatorId..."

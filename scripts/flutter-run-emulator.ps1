@@ -1,15 +1,12 @@
-# Run Flutter on Android emulator with proxy for pub/gradle but NOT for VM Service (localhost)
+# Run Flutter on Android emulator (no proxy).
 # Usage: .\scripts\flutter-run-emulator.ps1
 
-$ProxyUrl = "http://172.16.52.2:8080"
-
-$env:HTTP_PROXY  = $ProxyUrl
-$env:HTTPS_PROXY = $ProxyUrl
-$env:NO_PROXY    = "localhost,127.0.0.1,10.0.2.2,<local>,*.local"
-$env:no_proxy    = $env:NO_PROXY
-
+Remove-Item Env:HTTP_PROXY -ErrorAction SilentlyContinue
+Remove-Item Env:HTTPS_PROXY -ErrorAction SilentlyContinue
+Remove-Item Env:ALL_PROXY -ErrorAction SilentlyContinue
+Remove-Item Env:NO_PROXY -ErrorAction SilentlyContinue
 Remove-Item Env:SOCKS_PROXY -ErrorAction SilentlyContinue
-$env:JAVA_TOOL_OPTIONS = "-Dhttp.proxyHost=172.16.52.2 -Dhttp.proxyPort=8080 -Dhttps.proxyHost=172.16.52.2 -Dhttps.proxyPort=8080 -Dhttp.nonProxyHosts=localhost|127.0.0.1|10.0.2.2"
+Remove-Item Env:JAVA_TOOL_OPTIONS -ErrorAction SilentlyContinue
 
 $env:Path = "D:\SDK\flutter\bin;$env:Path"
 

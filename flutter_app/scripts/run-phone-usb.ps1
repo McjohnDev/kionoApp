@@ -39,7 +39,7 @@ try {
 } catch {
     Write-Error @"
 Backend is not running on port $Port.
-  cd D:\SChrist\backend
+  cd D:\Projects\KoinoApp\backend
   npm install
   npm run dev
 Then retry this script.
@@ -48,18 +48,18 @@ Then retry this script.
 
 Write-Host "`n--- Connected Android devices ---"
 if ($AndroidEmulators.Count -eq 0) {
-    Write-Host "  Emulators: (none — start AVD, or: adb connect HOST:5555 for remote/Firebase)"
+    Write-Host "  Emulators: (none - start AVD, or: adb connect HOST:5555 for remote/Firebase)"
 } else {
     foreach ($e in $AndroidEmulators) {
         $tag = if ($e.Id -match ':\d+$') { "remote" } else { "local" }
-        Write-Host "  [emulator/$tag] $($e.Id) — $($e.Name)"
+        Write-Host "  [emulator/$tag] $($e.Id) - $($e.Name)"
     }
 }
 if ($AndroidPhones.Count -eq 0) {
     Write-Host "  Phones: (none)"
 } else {
     foreach ($p in $AndroidPhones) {
-        Write-Host "  [phone] $($p.Id) — $($p.Name)"
+        Write-Host "  [phone] $($p.Id) - $($p.Name)"
     }
 }
 Write-Host ""
@@ -91,14 +91,14 @@ Emulator build failed. Stop other flutter run/attach terminals, then:
         Write-Host "Installing on emulator $($emu.Id) ($($emu.Name))..."
         flutter install --debug -d $emu.Id
         if ($LASTEXITCODE -ne 0) {
-            Write-Warning "Install failed on $($emu.Id) — device may be offline."
+            Write-Warning "Install failed on $($emu.Id) - device may be offline."
         } else {
             Write-Host "  -> Open KoinoApp on $($emu.Id) manually (API $emulatorApi)." -ForegroundColor DarkGreen
         }
     }
 } elseif (-not $SkipEmulators) {
-    Write-Warning "No emulators found — skipping emulator install."
-    Write-Host "  Start an AVD, or connect remote: adb connect <host>:5555" -ForegroundColor DarkGray
+    Write-Warning "No emulators found - skipping emulator install."
+    Write-Host "  Start an AVD, or connect remote: adb connect HOST:5555" -ForegroundColor DarkGray
 }
 
 if ($SkipPhone) {
@@ -124,7 +124,7 @@ No USB phone found.
   - Enable USB debugging and authorize this PC
   - adb devices
   - flutter devices
-  - Or pass -DeviceId <serial>
+  - Or pass -DeviceId SERIAL
   - Use -SkipPhone if you only wanted emulator installs
 "@
 }
@@ -139,7 +139,7 @@ if ($builtEmulatorApk) {
     Remove-Item -Recurse -Force ".dart_tool\flutter_build" -ErrorAction SilentlyContinue
 }
 
-Write-Host "`n=== Phone debug (this terminal) — press r/R/q ==="
+Write-Host "`n=== Phone debug (this terminal) - press r/R/q ==="
 if ($AndroidEmulators.Count -gt 0) {
     Write-Host "Emulator(s): use installed app (no hot reload here)." -ForegroundColor DarkGray
 }

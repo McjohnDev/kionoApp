@@ -5,8 +5,6 @@ param([switch]$ForceKillFlutter)
 $ErrorActionPreference = "SilentlyContinue"
 . (Join-Path $PSScriptRoot "ensure-dev-tools.ps1")
 Set-Location (Join-Path $PSScriptRoot "..")
-$env:HTTP_PROXY = $env:HTTP_PROXY
-$env:HTTPS_PROXY = $env:HTTPS_PROXY
 
 Write-Host "== Repair Flutter Android build =="
 

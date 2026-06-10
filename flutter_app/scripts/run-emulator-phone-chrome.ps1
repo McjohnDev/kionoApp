@@ -1,7 +1,7 @@
 # Install debug APK on emulator, then run hot-reload debug on USB phone + Chrome.
 #
 # Why this order?
-#   - Emulator gets a one-shot APK (API 10.0.2.2) — open the app manually after install.
+#   - Emulator gets a one-shot APK (API 10.0.2.2) - open the app manually after install.
 #   - Phone uses flutter run (API 127.0.0.1 + adb reverse) in THIS terminal.
 #   - Chrome uses flutter run (API localhost:4000) in a NEW terminal (web build ≠ Android build).
 #
@@ -80,7 +80,7 @@ Or build emulator only, then Chrome in a third terminal: .\scripts\run-chrome.ps
         }
     }
 } elseif (-not (Test-Path $apk)) {
-    Write-Error "No APK at $apk — run without -SkipEmulatorBuild"
+    Write-Error "No APK at $apk - run without -SkipEmulatorBuild"
 }
 
 if (Test-FlutterDevice $EmulatorId) {
@@ -90,13 +90,13 @@ if (Test-FlutterDevice $EmulatorId) {
         Write-Host "  -> Open KoinoApp on the emulator manually."
     }
 } else {
-    Write-Warning "Emulator $EmulatorId offline — skipped install."
+    Write-Warning "Emulator $EmulatorId offline - skipped install."
 }
 
 # --- [2] Chrome: flutter run in new window (only after Android build succeeded) ---
 if (-not $SkipChrome) {
     if (-not (Test-Path $apk)) {
-        Write-Warning "Skipping Chrome — no APK built (build may have failed)."
+        Write-Warning "Skipping Chrome - no APK built (build may have failed)."
     } else {
     Write-Host "`n[3/3] Starting Chrome debug in a new terminal..."
     $ensureTools = (Join-Path $PSScriptRoot "ensure-dev-tools.ps1") -replace "'", "''"
@@ -104,7 +104,7 @@ if (-not $SkipChrome) {
 Set-Location '$($flutterRoot.Path -replace "'", "''")'
 . '$ensureTools'
 `$env:NO_PROXY = 'localhost,127.0.0.1,::1,10.0.2.2'
-Write-Host 'Chrome debug — API_BASE_URL=$chromeApi'
+Write-Host 'Chrome debug - API_BASE_URL=$chromeApi'
 Write-Host 'Press q to quit.' -ForegroundColor DarkGray
 flutter run -d chrome --dart-define=API_BASE_URL=$chromeApi
 "@
@@ -140,7 +140,7 @@ USB phone $PhoneId not found.
         Remove-Item -Recurse -Force ".dart_tool\flutter_build" -ErrorAction SilentlyContinue
     }
 
-    Write-Host "`n=== Phone debug (this terminal) — press r/R/q ==="
+    Write-Host "`n=== Phone debug (this terminal) - press r/R/q ==="
     Write-Host "Emulator: use installed app (no hot reload here)."
     if (-not $SkipChrome) { Write-Host "Chrome: hot reload in the other PowerShell window." }
     Write-Host ""

@@ -1,13 +1,11 @@
-# FaithLink / local helper: run Grok CLI through corporate proxy
+# Run Grok CLI (no proxy).
 # Usage: .\scripts\grok-with-proxy.ps1 login --device-auth
 #        .\scripts\grok-with-proxy.ps1
 
-$ProxyUrl = "http://172.16.52.2:8080"
-
-$env:HTTP_PROXY  = $ProxyUrl
-$env:HTTPS_PROXY = $ProxyUrl
-$env:ALL_PROXY   = $ProxyUrl
-$env:NO_PROXY    = "localhost,127.0.0.1"
+Remove-Item Env:HTTP_PROXY -ErrorAction SilentlyContinue
+Remove-Item Env:HTTPS_PROXY -ErrorAction SilentlyContinue
+Remove-Item Env:ALL_PROXY -ErrorAction SilentlyContinue
+Remove-Item Env:NO_PROXY -ErrorAction SilentlyContinue
 
 $GrokBin = Join-Path $env:USERPROFILE ".grok\bin\grok.exe"
 if (-not (Test-Path $GrokBin)) {
